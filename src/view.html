@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>夕凪坂 · 站台漫游</title>
+<style>
+:root{color-scheme:dark;--glass:rgba(14,24,44,.79);--hair:1px solid #ffffff30;--bottom:max(20px,env(safe-area-inset-bottom));--right:max(20px,env(safe-area-inset-right));--left:max(20px,env(safe-area-inset-left))}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;width:100%;overflow:hidden;color:#fffaf0;background:#171e35;font:14px "PingFang SC","Microsoft Yahei",system-ui,sans-serif;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;overscroll-behavior:none}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+body.quiet canvas,body.locked canvas{cursor:none}
+button{font:inherit;color:inherit;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;height:38px;min-width:38px;gap:8px;border:0;padding:0;background:none;border-radius:23px;touch-action:manipulation}
+button:focus-visible{outline:2px solid #6ffce7;outline-offset:1px}
+button:active{background:#ffffff25}
+button svg,#joystick svg{width:19px;height:19px;fill:none;stroke:currentColor;stroke-linejoin:round;stroke-linecap:round;stroke-width:1.77}
+@media(hover:hover){button:hover{background:#ffffff1c;color:#8dffed}}
+#bar,#guide,#help,#joystick{position:fixed;transition:opacity .38s ease,visibility .38s ease;border:var(--hair);background:var(--glass);box-shadow:0 5px 20px #15112b28;backdrop-filter:blur(13px);-webkit-backdrop-filter:blur(13px)}
+#bar{right:var(--right);bottom:var(--bottom);display:flex;gap:1px;padding:3px;border-radius:26px;align-items:center}
+#sound{padding:0 12px 0 10px;color:#fff6e4;font-size:13px}
+#sound[aria-pressed=true]{color:#83f9df;padding:0}
+#sound::after{content:attr(data-label)}
+#sound[data-label=""]::after{display:none}
+#guide{left:var(--left);bottom:var(--bottom);border-radius:24px;padding:12px 16px;display:flex;gap:16px;white-space:nowrap;font-size:13px;align-items:center;pointer-events:none}
+#guide span{display:inline-flex;align-items:center;gap:7px}
+kbd{border:1px solid #ffffff41;border-bottom-width:2px;border-radius:5px;color:#fffaf0;background:#ffffff0f;display:inline-block;padding:1px 6px;line-height:16px;font:600 12px/16px system-ui;letter-spacing:.04em}
+#guide.hidden,body.quiet #bar:not(:focus-within),body.locked #bar,body.locked #guide{pointer-events:none;opacity:0;visibility:hidden}
+#help{bottom:calc(var(--bottom) + 56px);right:var(--right);padding:15px 20px;border-radius:15px;min-width:266px;max-width:90vw;font-size:13px}
+#help div{display:flex;gap:22px;align-items:center;justify-content:space-between;line-height:2.23}
+#help strong{color:#8bffe7}
+#help[hidden],#joystick,#guide .touch,#help .touch,.hand #guide .desk,.hand #help .desk{display:none}
+#joystick{width:116px;height:116px;left:var(--left);bottom:var(--bottom);background:#141f3c42;backdrop-filter:none;border:1px solid #fff8;border-radius:50%;touch-action:none;align-items:center;justify-content:center;box-shadow:inset 0 1px 7px #1c18333c,0 1px 12px #20244024}
+#joystick svg{width:92%;height:92%;opacity:.79;position:absolute}
+#knob{background:#fffb;border:1px solid white;width:43px;height:43px;border-radius:50%;box-shadow:0 2px 8px #10133340}
+.hand #joystick,.hand #guide .touch,.hand #help .touch{display:flex}
+
+.hand #help{bottom:auto;top:calc(58px + max(10px,env(safe-area-inset-top)))}
+.hand button{min-width:42px;height:42px}
+.hand #bar{bottom:auto;top:max(12px,env(safe-area-inset-top))}
+.hand #guide{top:auto;bottom:var(--bottom);left:auto;right:var(--right)}
+.hand.quiet #joystick{opacity:.53}
+#boot{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:#171e35;transition:opacity .37s ease;letter-spacing:.29em;font-size:24px;pointer-events:none}
+#boot small{font-size:12px;color:#87dfd4;letter-spacing:.16em;margin-top:11px}
+body[data-ready=yes] #boot{opacity:0;visibility:hidden;transition:opacity .37s,visibility .37s}
+body.review #bar,body.review #guide,body.review #joystick{display:none}
+@media(max-width:762px){:root{--left:max(12px,env(safe-area-inset-left));--right:max(12px,env(safe-area-inset-right));--bottom:max(13px,env(safe-area-inset-bottom))}body:not(.hand) #guide{bottom:calc(var(--bottom) + 55px);gap:10px;padding:9px 12px}}
+@media(max-width:405px){#guide{font-size:12px;padding:9px 12px}#joystick{width:102px;height:102px}}
+@media(max-height:430px){#help{padding:10px 15px}#help div{line-height:1.98}#joystick{height:100px;width:100px}}
+</style>
+</head>
+<body>
+<canvas aria-label="夕凪坂站，自由漫游。WASD 行走，拖动环顾，R 回到起点，M 开关环境音。"></canvas>
+<div id="guide"><span class="desk"><kbd>W A S D</kbd> 行走</span><span class="desk">拖动环顾</span><span class="desk"><kbd>Shift</kbd> 快走</span><span class="touch">左手移动　右手环顾</span></div>
+<div id="joystick" aria-label="移动摇杆"><svg viewBox="0 0 100 100"><path d="M46 8l4-4 4 4M46 92l4 4 4-4M8 46l-4 4 4 4M92 46l4 4-4 4"/></svg><div id="knob"></div></div>
+<div id="help" hidden>
+ <div class="desk"><strong>站台漫游</strong><span>按 H 收起</span></div>
+ <div class="desk">行走 · 快走<span>W A S D　·　Shift</span></div>
+ <div class="desk">前进后退 · 转身<span>↑ ↓　·　← →</span></div>
+ <div class="desk">环顾 · 缩放<span>拖动　·　滚轮</span></div>
+ <div class="desk">鼠标自由转头<span>L　·　Esc 退出</span></div>
+ <div class="desk">回到起点 · 全屏<span>R　·　F</span></div>
+ <div class="desk">声音 · 暂停<span>M　·　空格</span></div>
+ <div class="touch">移动<span>拖动左下方摇杆</span></div>
+ <div class="touch">看向四周<span>划动画面</span></div>
+ <div class="touch">回到起点<span>轻触小屋图标</span></div>
+</div>
+<div id="bar" role="toolbar" aria-label="漫游工具">
+<button id="sound" title="鸟鸣与环境音　M" aria-label="开启鸟鸣" data-label="开启鸟鸣"><svg viewBox="0 0 24 24"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path id="wave" d="M16 9l6 6m0-6-6 6"/></svg></button>
+<button id="pause" title="暂停或继续　空格" aria-label="暂停"><svg viewBox="0 0 24 24"><path id="pauseIcon" d="M8 5v14m8-14v14"/></svg></button>
+<button id="home" title="回到起点　R" aria-label="回到起点"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/></svg></button>
+<button id="helpBtn" title="操作说明　H" aria-expanded="false" aria-label="操作说明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.2 9a2.85 2.85 0 1 1 4.15 2.39Q12 12 12 14m0 2.5v.22"/></svg></button>
+<button id="full" title="全屏　F" aria-label="全屏"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M9 20H4v-5m11 5h5v-5"/></svg></button>
+</div>
+<div id="boot">夕凪坂<small>四番線　·　站台漫游</small></div>
+<script>const SKYURL='data:image/png;base64,__SKY__',AUDIO=__AUDIO__;</script>
+<script>__SOURCE__</script>
+<!-- __LICENSE__ -->
+</body></html>
